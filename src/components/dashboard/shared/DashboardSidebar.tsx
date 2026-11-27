@@ -118,7 +118,7 @@ const adminMenu: MenuItem[] = [
   },
   {
     title: "All Users",
-    href: "/admin/dashboard/users",
+    href: "/admin/dashboard/user",
     icon: Users,
   },
   {
