@@ -85,7 +85,7 @@ const customerMenu: MenuItem[] = [
 const ownerMenu: MenuItem[] = [
   {
     title: "Dashboard",
-    href: "/owner/dashboard",
+    href: "/owner/dashboard/overview",
     icon: LayoutDashboard,
   },
   {
