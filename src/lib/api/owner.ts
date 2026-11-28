@@ -179,50 +179,95 @@ export const getMyEquipment = (ownerId: string) =>
     }
   );
 
-// UPDATE EQUIPMENT
-export const updateEquipment = (
-  id: string,
+
+
+// Get one equipment item belonging to an owner
+export const getOwnerEquipmentDetails = (
   ownerId: string,
-  data: Partial<EquipmentInput>
+  equipmentId: string
 ) =>
-  request<{ success: boolean; message: string; data: Equipment }>(
-    `${API_URL}/equipment/${id}`,
+  request(
+    `${API_URL}/owner/${ownerId}/equipment/${equipmentId}`,
     {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ...data, ownerId }),
+      cache: "no-store",
     }
   );
 
-// DELETE EQUIPMENT
+// Update equipment
+export const updateEquipment = (
+  id: string,
+  ownerId: string,
+  data: Partial<Equipment>
+) =>
+  request(`${API_URL}/equipment/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      ...data,
+      ownerId,
+    }),
+  });
+
+// Delete equipment
 export const deleteEquipment = (
   id: string,
   ownerId: string
 ) =>
-  request<{ success: boolean; message: string }>(
-    `${API_URL}/equipment/${id}`,
-    {
-      method: "DELETE",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ownerId }),
-    }
-  );
-
-// GET OWNER RENTALS
-export const getMyRentals = (ownerId: string) =>
-  request(`${API_URL}/owner/${ownerId}/rentals`);
-
-// GET OWNER PROFILE
-export const getOwnerProfile = (ownerId: string) =>
-  request(`${API_URL}/owner/${ownerId}/profile`);
-
-// UPDATE OWNER PROFILE
-export const updateOwnerProfile = (
-  ownerId: string,
-  data: Partial<OwnerProfile>
-) =>
-  request(`${API_URL}/owner/${ownerId}/profile`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data),
+  request(`${API_URL}/equipment/${id}`, {
+    method: "DELETE",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ ownerId }),
   });
+
+
+// // UPDATE EQUIPMENT
+// export const updateEquipment = (
+//   id: string,
+//   ownerId: string,
+//   data: Partial<EquipmentInput>
+// ) =>
+//   request<{ success: boolean; message: string; data: Equipment }>(
+//     `${API_URL}/equipment/${id}`,
+//     {
+//       method: "PATCH",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ ...data, ownerId }),
+//     }
+//   );
+
+// // DELETE EQUIPMENT
+// export const deleteEquipment = (
+//   id: string,
+//   ownerId: string
+// ) =>
+//   request<{ success: boolean; message: string }>(
+//     `${API_URL}/equipment/${id}`,
+//     {
+//       method: "DELETE",
+//       headers: { "Content-Type": "application/json" },
+//       body: JSON.stringify({ ownerId }),
+//     }
+//   );
+
+// // GET OWNER RENTALS
+// export const getMyRentals = (ownerId: string) =>
+//   request(`${API_URL}/owner/${ownerId}/rentals`);
+
+// // GET OWNER PROFILE
+// export const getOwnerProfile = (ownerId: string) =>
+//   request(`${API_URL}/owner/${ownerId}/profile`);
+
+// // UPDATE OWNER PROFILE
+// export const updateOwnerProfile = (
+//   ownerId: string,
+//   data: Partial<OwnerProfile>
+// ) =>
+//   request(`${API_URL}/owner/${ownerId}/profile`, {
+//     method: "PATCH",
+//     headers: { "Content-Type": "application/json" },
+//     body: JSON.stringify(data),
+//   });
