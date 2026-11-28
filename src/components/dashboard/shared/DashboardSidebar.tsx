@@ -100,7 +100,7 @@ const ownerMenu: MenuItem[] = [
   },
   {
     title: "Rental Requests",
-    href: "/owner/dashboard/rentals",
+    href: "/owner/dashboard/my-rentals",
     icon: ClipboardList,
   },
   {
