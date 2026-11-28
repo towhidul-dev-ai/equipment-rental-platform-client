@@ -113,7 +113,7 @@ const ownerMenu: MenuItem[] = [
 const adminMenu: MenuItem[] = [
   {
     title: "Dashboard",
-    href: "/admin/dashboard",
+    href: "/admin/dashboard/overview",
     icon: LayoutDashboard,
   },
   {
