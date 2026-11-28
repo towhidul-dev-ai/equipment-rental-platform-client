@@ -17,7 +17,7 @@ export const auth = betterAuth({
         type: ["customer", "owner", "admin"],
         required: false,
         defaultValue: "customer",
-        input: true,
+        input: false,
         // validator: {
         //      input: z.enum(["customer", "owner"]),
         //   output: z.enum(["customer", "owner", "admin"]),
