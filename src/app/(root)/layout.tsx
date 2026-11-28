@@ -4,7 +4,7 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       <Navbar />
-      <h2>Root related page</h2>
+      {/* <h2>Root related page</h2> */}
       {children}
     </>
   );

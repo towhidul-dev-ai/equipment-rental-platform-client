@@ -298,6 +298,7 @@
 
 import { Suspense } from "react";
 import EquipmentDetailsClient from "./EquipmentDetailsClient";
+// import EquipmentDetailsClient from "./EquipmentDetailsClient";
 
 export default function EquipmentDetailsPage() {
   return (

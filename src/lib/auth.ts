@@ -17,7 +17,7 @@ export const auth = betterAuth({
         type: ["customer", "owner", "admin"],
         required: false,
         defaultValue: "customer",
-        input: false,
+        input: true,
         // validator: {
         //      input: z.enum(["customer", "owner"]),
         //   output: z.enum(["customer", "owner", "admin"]),
@@ -35,4 +35,6 @@ export const auth = betterAuth({
     //   clientSecret: process.env.GITHUB_CLIENT_SECRET as string, 
     // }, 
   }, 
+
+ 
 });
