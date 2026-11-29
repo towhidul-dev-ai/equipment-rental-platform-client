@@ -4,6 +4,7 @@
 
 import FeaturedEquipment from "@/components/home/FeaturedEquipment";
 import HeroBanner from "@/components/home/Hero";
+import WhyChooseUs from "@/components/home/WhyChooseUs";
 
 // export default function Home() {
 //   return (
@@ -21,6 +22,7 @@ export default function HomePage() {
     <main>
     <HeroBanner></HeroBanner>
     <FeaturedEquipment></FeaturedEquipment>
+    <WhyChooseUs></WhyChooseUs>
 
       {/* Other homepage sections will go here */}
     </main>
