@@ -398,7 +398,7 @@ export default function Footer() {
         {/* Copyright */}
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-7 text-center sm:flex-row sm:text-left">
           <p className="text-sm text-green-100/50">
-            © {new Date().getFullYear()} Rentora. All rights reserved.
+            © 2026 Rentora. All rights reserved.
           </p>
 
           <p className="text-sm text-green-100/50">
