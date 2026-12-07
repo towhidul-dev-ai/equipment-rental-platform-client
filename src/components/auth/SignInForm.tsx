@@ -47,16 +47,27 @@ const SignInForm = () => {
     try {
       // TODO: Connect Better Auth sign-in here.
     const { data, error } = await signIn.email({
-    email: email, // required, The email address of the user.
-    password: password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
+    email, // required, The email address of the user.
+    password, // required, The password of the user. It should be at least 8 characters long and max 128 by default.
     rememberMe: true, // If false, the user will be signed out when the browser is closed. (optional) (default: true)
     // callbackURL: "/"  // An optional URL to redirect to after the user signs in. (optional)
     });
 
-    console.log(data, error)
+    if (error) {
+    toast.error(error.message || "Invalid email or password.");
+    return;
+  }
+
+  if (!data) {
+    toast.error("Sign-in failed. Please try again.");
+    return;
+  }
+
+    // console.log(data, error)
 
       toast.info("Sign In Successfully.");
-      router.push("/")
+      router.push("/");
+      router.refresh();
     } catch {
       toast.error("Something went wrong. Please try again.");
     } finally {
