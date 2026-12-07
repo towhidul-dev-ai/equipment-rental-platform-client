@@ -80,13 +80,22 @@ export default function EquipmentCard({
             </p>
           </div>
 
+
           <Link
+  href={`/equipment/${encodeURIComponent(String(equipment._id))}`}
+  className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
+>
+  Details
+  <ArrowRight size={16} />
+</Link>
+
+          {/* <Link
             href={`/equipment/${equipment._id}`}
             className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
           >
             Details
             <ArrowRight size={16} />
-          </Link>
+          </Link> */}
         </div>
       </div>
     </article>
