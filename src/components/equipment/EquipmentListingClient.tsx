@@ -11,7 +11,6 @@ import {
   Package,
   ChevronLeft,
   ChevronRight,
-  MapPin,
 } from "lucide-react";
 
 import {
