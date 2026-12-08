@@ -471,9 +471,25 @@ const SignInForm = () => {
     }
   };
 
-  const handleGoogleSignIn = () => {
-    toast.info("Google authentication will be added soon.");
-  };
+//   const handleGitHubSignIn = async () => {
+//   await authClient.signIn.social({
+//     provider: "github",
+//     callbackURL: "/",
+//   });
+// };
+
+   const handleGitHubSignIn = async () => {
+  await authClient.signIn.social({
+    provider: "github",
+    callbackURL: "http://localhost:3000/",
+    errorCallbackURL: "http://localhost:3000/login",
+  });
+};
+
+
+  // const handleGoogleSignIn = () => {
+  //   toast.info("Google authentication will be added soon.");
+  // };
 
   return (
     <div className="grid overflow-hidden rounded-3xl border bg-white shadow-2xl shadow-green-950/5 lg:grid-cols-2">
@@ -684,25 +700,23 @@ const SignInForm = () => {
               </div>
 
               {/* Google */}
-              <Button
-                variant="outline"
-                type="button"
-                onClick={handleGoogleSignIn}
-                className="h-12 w-full rounded-xl border-gray-200 hover:bg-gray-50"
-              >
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  viewBox="0 0 48 48"
-                  className="mr-2 h-5 w-5"
-                >
-                  <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.61l6.85-6.85C35.91 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.44 13.7 17.76 9.5 24 9.5Z" />
-                  <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.44-4.55H24v9.02h12.89c-.58 3.01-2.27 5.56-4.78 7.27l7.73 6C44.35 37.89 46.98 31.73 46.98 24.55Z" />
-                  <path fill="#FBBC05" d="M10.54 28.59a14.5 14.5 0 0 1 0-9.18l-7.98-6.19a24 24 0 0 0 0 21.56l7.98-6.19Z" />
-                  <path fill="#34A853" d="M24 48c6.47 0 11.91-2.13 15.84-5.71l-7.73-6c-2.14 1.45-4.88 2.3-8.11 2.3-6.24 0-11.56-4.2-13.46-9.89l-7.98 6.19C6.51 42.62 14.62 48 24 48Z" />
-                </svg>
+             <Button
+  variant="outline"
+  type="button"
+  onClick={handleGitHubSignIn}
+  className="h-12 w-full rounded-xl border-gray-200 hover:bg-gray-50"
+>
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+    className="mr-2 h-5 w-5"
+  >
+    <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.02c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.06-.73.08-.72.08-.72 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.76.41-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.16 1.19a10.98 10.98 0 0 1 5.76 0c2.18-1.5 3.15-1.19 3.15-1.19.63 1.6.24 2.78.12 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.43-5.31 5.72.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+  </svg>
 
-                Continue with Google
-              </Button>
+  Continue with GitHub
+</Button>
             </CardContent>
           </Card>
 

@@ -57,7 +57,7 @@ import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { jwt } from "better-auth/plugins";
 
-const client = new MongoClient(process.env.DB_URL);
+const client = new MongoClient(process.env.DB_URL as string);
 const db = client.db("rental-platform");
 
 export const auth = betterAuth({
@@ -85,6 +85,13 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
+  },
+
+  socialProviders: {
+    github: {
+      clientId: process.env.GITHUB_CLIENT_ID as string,
+      clientSecret: process.env.GITHUB_CLIENT_SECRET as string,
+    }
   },
 
   plugins: [
