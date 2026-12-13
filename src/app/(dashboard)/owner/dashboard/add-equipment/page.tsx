@@ -3,6 +3,7 @@
 "use client";
 
 import { useState } from "react";
+import type { ChangeEvent, FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -79,7 +80,12 @@ const initialFormData: FormData = {
   terms: "",
 };
 
-const isValidImageUrl = (value: string) => {
+const inputClass =
+  "w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-green-600 focus:ring-2 focus:ring-green-100";
+
+const labelClass = "mb-2 block text-sm font-medium text-gray-700";
+
+const isValidImageUrl = (value: string): boolean => {
   try {
     const url = new URL(value);
     return url.protocol === "http:" || url.protocol === "https:";
@@ -88,72 +94,69 @@ const isValidImageUrl = (value: string) => {
   }
 };
 
-const AddEquipmentPage = () => {
+export default function AddEquipmentPage() {
   const router = useRouter();
-
   const { data: session, isPending } = authClient.useSession();
 
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [additionalImageUrls, setAdditionalImageUrls] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [mainImageError, setMainImageError] = useState(false);
 
   const ownerId = session?.user?.id;
   const userRole = session?.user?.role;
 
   const handleChange = (
-    e: React.ChangeEvent<
-      HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-    >
+    event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    const { name, value } = e.target;
+    const { name, value } = event.target;
 
-    setFormData((prev) => ({
-      ...prev,
+    setFormData((previous) => ({
+      ...previous,
       [name]: value,
     }));
+
+    if (name === "image") {
+      setMainImageError(false);
+    }
+  };
+
+  const handleMainImageChange = (value: string) => {
+    setFormData((previous) => ({
+      ...previous,
+      image: value,
+    }));
+    setMainImageError(false);
   };
 
   const removeMainImage = () => {
-    setFormData((prev) => ({
-      ...prev,
-      image: "",
-    }));
+    handleMainImageChange("");
   };
 
-  const handleSubmit = async (
-    e: React.FormEvent<HTMLFormElement>
-  ) => {
-    e.preventDefault();
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
 
     if (!ownerId || userRole !== "owner") {
       toast.error("Only logged-in owners can add equipment.");
       return;
     }
 
-    if (!formData.name.trim() || !formData.description.trim()) {
+    const name = formData.name.trim();
+    const description = formData.description.trim();
+    const image = formData.image.trim();
+
+    if (!name || !description) {
       toast.error("Please provide the equipment name and description.");
       return;
     }
 
-    if (!formData.category) {
-      toast.error("Please select an equipment category.");
+    if (!formData.category || !formData.location) {
+      toast.error("Please select a category and location.");
       return;
     }
 
-    if (!formData.location) {
-      toast.error("Please select an equipment location.");
-      return;
-    }
-
-    if (!formData.image.trim()) {
-      toast.error("Please provide a main equipment image URL.");
-      return;
-    }
-
-    if (!isValidImageUrl(formData.image.trim())) {
-      toast.error(
-        "Please enter a valid image URL starting with http or https."
-      );
+    if (!image || !isValidImageUrl(image)) {
+      toast.error("Please provide a valid image URL starting with http or https.");
       return;
     }
 
@@ -171,27 +174,23 @@ const AddEquipmentPage = () => {
     }
 
     const additionalImages = additionalImageUrls
-      .split("\n")
+      .split(/\r?\n/)
       .map((url) => url.trim())
       .filter(Boolean);
 
-    const invalidAdditionalImages = additionalImages.filter(
-      (url) => !isValidImageUrl(url)
-    );
-
-    if (invalidAdditionalImages.length > 0) {
-      toast.error("Please check your additional image URLs.");
+    if (additionalImages.some((url) => !isValidImageUrl(url))) {
+      toast.error("One or more additional image URLs are invalid.");
       return;
     }
 
     setSubmitting(true);
 
     try {
-      // Do not send ownerId from the frontend.
-      // The backend gets the authenticated owner from req.user.id.
-      const equipmentData = {
-        name: formData.name.trim(),
-        description: formData.description.trim(),
+      // The backend must get ownerId from the verified JWT,
+      // not from data submitted by the browser.
+      await addEquipment({
+        name,
+        description,
         category: formData.category,
         location: formData.location,
         price,
@@ -200,20 +199,16 @@ const AddEquipmentPage = () => {
         condition: formData.condition,
         brand: formData.brand.trim(),
         model: formData.model.trim(),
-        image: formData.image.trim(),
+        image,
         additionalImages,
         terms: formData.terms.trim(),
-      };
+      });
 
-      // apiFetch automatically attaches the Better Auth JWT.
-      await addEquipment(equipmentData);
-
-      toast.success(
-        "Equipment submitted successfully for admin review."
-      );
+      toast.success("Equipment submitted successfully for admin review.");
 
       setFormData(initialFormData);
       setAdditionalImageUrls("");
+      setMainImageError(false);
 
       router.push("/owner/dashboard/my-equipment");
       router.refresh();
@@ -221,9 +216,7 @@ const AddEquipmentPage = () => {
       console.error("Add equipment error:", error);
 
       toast.error(
-        error instanceof Error
-          ? error.message
-          : "Failed to add equipment."
+        error instanceof Error ? error.message : "Failed to add equipment."
       );
     } finally {
       setSubmitting(false);
@@ -242,15 +235,10 @@ const AddEquipmentPage = () => {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
         <Package className="mb-4 h-14 w-14 text-green-700" />
-
-        <h2 className="text-2xl font-bold text-gray-900">
-          Login Required
-        </h2>
-
+        <h2 className="text-2xl font-bold text-gray-900">Login Required</h2>
         <p className="mt-2 text-gray-500">
-          You need to login before adding equipment.
+          You need to log in before adding equipment.
         </p>
-
         <Link
           href="/signin"
           className="mt-6 rounded-lg bg-green-700 px-6 py-3 font-medium text-white transition hover:bg-green-800"
@@ -265,15 +253,10 @@ const AddEquipmentPage = () => {
     return (
       <div className="flex min-h-[60vh] flex-col items-center justify-center px-4 text-center">
         <Package className="mb-4 h-14 w-14 text-red-600" />
-
-        <h2 className="text-2xl font-bold text-gray-900">
-          Access Denied
-        </h2>
-
+        <h2 className="text-2xl font-bold text-gray-900">Access Denied</h2>
         <p className="mt-2 text-gray-500">
           Only owner accounts can add equipment.
         </p>
-
         <Link
           href="/"
           className="mt-6 rounded-lg bg-green-700 px-6 py-3 font-medium text-white transition hover:bg-green-800"
@@ -286,7 +269,6 @@ const AddEquipmentPage = () => {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6 pb-10">
-      {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
         <Link
           href="/owner/dashboard"
@@ -300,7 +282,6 @@ const AddEquipmentPage = () => {
           <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl">
             Add New Equipment
           </h1>
-
           <p className="mt-1 text-sm text-gray-500">
             List your equipment and make it available for rental.
           </p>
@@ -308,13 +289,12 @@ const AddEquipmentPage = () => {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Basic Information */}
+        {/* Basic information */}
         <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700">
               <Package size={22} />
             </div>
-
             <div>
               <h2 className="text-xl font-semibold text-gray-900">
                 Basic Information
@@ -327,7 +307,7 @@ const AddEquipmentPage = () => {
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             <div className="md:col-span-2">
-              <label htmlFor="name" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="name" className={labelClass}>
                 Equipment Name <span className="text-red-500">*</span>
               </label>
               <input
@@ -335,15 +315,16 @@ const AddEquipmentPage = () => {
                 name="name"
                 type="text"
                 required
+                maxLength={100}
                 value={formData.name}
                 onChange={handleChange}
                 placeholder="e.g. Heavy Duty Excavator"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               />
             </div>
 
             <div className="md:col-span-2">
-              <label htmlFor="description" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="description" className={labelClass}>
                 Description <span className="text-red-500">*</span>
               </label>
               <textarea
@@ -351,15 +332,16 @@ const AddEquipmentPage = () => {
                 name="description"
                 required
                 rows={4}
+                maxLength={3000}
                 value={formData.description}
                 onChange={handleChange}
                 placeholder="Describe your equipment, features and capabilities..."
-                className="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={`${inputClass} resize-y`}
               />
             </div>
 
             <div>
-              <label htmlFor="category" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="category" className={labelClass}>
                 Category <span className="text-red-500">*</span>
               </label>
               <select
@@ -368,7 +350,7 @@ const AddEquipmentPage = () => {
                 required
                 value={formData.category}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               >
                 <option value="">Select category</option>
                 {categories.map((category) => (
@@ -380,9 +362,11 @@ const AddEquipmentPage = () => {
             </div>
 
             <div>
-              <label htmlFor="location" className="mb-2 flex items-center gap-2 text-sm font-medium text-gray-700">
-                <MapPin size={16} />
-                Location <span className="text-red-500">*</span>
+              <label htmlFor="location" className={labelClass}>
+                <span className="inline-flex items-center gap-2">
+                  <MapPin size={16} />
+                  Location <span className="text-red-500">*</span>
+                </span>
               </label>
               <select
                 id="location"
@@ -390,7 +374,7 @@ const AddEquipmentPage = () => {
                 required
                 value={formData.location}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               >
                 <option value="">Select location</option>
                 {locations.map((location) => (
@@ -403,16 +387,15 @@ const AddEquipmentPage = () => {
           </div>
         </section>
 
-        {/* Rental & Pricing */}
+        {/* Rental and pricing */}
         <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700">
               <DollarSign size={22} />
             </div>
-
             <div>
               <h2 className="text-xl font-semibold text-gray-900">
-                Rental & Pricing
+                Rental &amp; Pricing
               </h2>
               <p className="text-sm text-gray-500">
                 Set your rental price and availability.
@@ -422,24 +405,25 @@ const AddEquipmentPage = () => {
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             <div>
-              <label htmlFor="price" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="price" className={labelClass}>
                 Rental Price (BDT) <span className="text-red-500">*</span>
               </label>
               <input
                 id="price"
                 name="price"
                 type="number"
-                min="1"
+                min="0.01"
+                step="0.01"
                 required
                 value={formData.price}
                 onChange={handleChange}
                 placeholder="e.g. 1500"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label htmlFor="rentalType" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="rentalType" className={labelClass}>
                 Rental Period <span className="text-red-500">*</span>
               </label>
               <select
@@ -448,7 +432,7 @@ const AddEquipmentPage = () => {
                 required
                 value={formData.rentalType}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               >
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -457,7 +441,7 @@ const AddEquipmentPage = () => {
             </div>
 
             <div>
-              <label htmlFor="quantity" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="quantity" className={labelClass}>
                 Quantity <span className="text-red-500">*</span>
               </label>
               <input
@@ -470,13 +454,13 @@ const AddEquipmentPage = () => {
                 value={formData.quantity}
                 onChange={handleChange}
                 placeholder="1"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               />
             </div>
           </div>
         </section>
 
-        {/* Equipment Details */}
+        {/* Equipment details */}
         <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-6">
             <h2 className="text-xl font-semibold text-gray-900">
@@ -489,37 +473,35 @@ const AddEquipmentPage = () => {
 
           <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             <div>
-              <label htmlFor="brand" className="mb-2 block text-sm font-medium text-gray-700">
-                Brand
-              </label>
+              <label htmlFor="brand" className={labelClass}>Brand</label>
               <input
                 id="brand"
                 name="brand"
                 type="text"
+                maxLength={80}
                 value={formData.brand}
                 onChange={handleChange}
                 placeholder="e.g. Caterpillar"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label htmlFor="model" className="mb-2 block text-sm font-medium text-gray-700">
-                Model
-              </label>
+              <label htmlFor="model" className={labelClass}>Model</label>
               <input
                 id="model"
                 name="model"
                 type="text"
+                maxLength={80}
                 value={formData.model}
                 onChange={handleChange}
                 placeholder="e.g. CAT 320D"
-                className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               />
             </div>
 
             <div>
-              <label htmlFor="condition" className="mb-2 block text-sm font-medium text-gray-700">
+              <label htmlFor="condition" className={labelClass}>
                 Condition <span className="text-red-500">*</span>
               </label>
               <select
@@ -528,7 +510,7 @@ const AddEquipmentPage = () => {
                 required
                 value={formData.condition}
                 onChange={handleChange}
-                className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+                className={inputClass}
               >
                 <option value="new">New</option>
                 <option value="like-new">Like New</option>
@@ -539,13 +521,12 @@ const AddEquipmentPage = () => {
           </div>
         </section>
 
-        {/* Equipment Images */}
+        {/* Equipment images */}
         <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700">
               <ImagePlus size={22} />
             </div>
-
             <div>
               <h2 className="text-xl font-semibold text-gray-900">
                 Equipment Images
@@ -557,7 +538,7 @@ const AddEquipmentPage = () => {
           </div>
 
           <div>
-            <label htmlFor="mainImageUrl" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="mainImageUrl" className={labelClass}>
               Main Equipment Image URL <span className="text-red-500">*</span>
             </label>
             <input
@@ -565,30 +546,29 @@ const AddEquipmentPage = () => {
               type="url"
               required
               value={formData.image}
-              onChange={(e) =>
-                setFormData((prev) => ({
-                  ...prev,
-                  image: e.target.value,
-                }))
-              }
+              onChange={(event) => handleMainImageChange(event.target.value)}
               placeholder="https://example.com/equipment-image.jpg"
-              className="w-full rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+              className={inputClass}
             />
             <p className="mt-2 text-sm text-gray-500">
               Paste a publicly accessible image URL. ImgBB upload is not required.
             </p>
           </div>
 
-          {formData.image && (
+          {formData.image && isValidImageUrl(formData.image.trim()) && (
             <div className="relative mt-4 max-w-md overflow-hidden rounded-2xl border border-gray-200">
-              <img
-                src={formData.image}
-                alt="Equipment preview"
-                className="h-64 w-full object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                }}
-              />
+              {mainImageError ? (
+                <div className="flex h-48 items-center justify-center bg-gray-50 px-4 text-center text-sm text-red-600">
+                  Image preview unavailable. Check whether the URL is public and valid.
+                </div>
+              ) : (
+                <img
+                  src={formData.image.trim()}
+                  alt="Equipment preview"
+                  className="h-64 w-full object-cover"
+                  onError={() => setMainImageError(true)}
+                />
+              )}
               <button
                 type="button"
                 onClick={removeMainImage}
@@ -601,16 +581,16 @@ const AddEquipmentPage = () => {
           )}
 
           <div className="mt-8">
-            <label htmlFor="additionalImages" className="mb-2 block text-sm font-medium text-gray-700">
+            <label htmlFor="additionalImages" className={labelClass}>
               Additional Image URLs
             </label>
             <textarea
               id="additionalImages"
               rows={5}
               value={additionalImageUrls}
-              onChange={(e) => setAdditionalImageUrls(e.target.value)}
-              placeholder={`https://example.com/image1.jpg\nhttps://example.com/image2.jpg`}
-              className="w-full resize-y rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+              onChange={(event) => setAdditionalImageUrls(event.target.value)}
+              placeholder={"https://example.com/image1.jpg\nhttps://example.com/image2.jpg"}
+              className={`${inputClass} resize-y`}
             />
             <p className="mt-2 text-sm text-gray-500">
               Paste additional image URLs, one URL per line.
@@ -618,13 +598,12 @@ const AddEquipmentPage = () => {
           </div>
         </section>
 
-        {/* Rental Terms */}
+        {/* Rental terms */}
         <section className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm sm:p-8">
           <div className="mb-6 flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-100 text-green-700">
               <FileText size={22} />
             </div>
-
             <div>
               <h2 className="text-xl font-semibold text-gray-900">
                 Rental Terms
@@ -635,21 +614,22 @@ const AddEquipmentPage = () => {
             </div>
           </div>
 
-          <label htmlFor="terms" className="mb-2 block text-sm font-medium text-gray-700">
-            Rental Terms & Conditions
+          <label htmlFor="terms" className={labelClass}>
+            Rental Terms &amp; Conditions
           </label>
           <textarea
             id="terms"
             name="terms"
             rows={4}
+            maxLength={2000}
             value={formData.terms}
             onChange={handleChange}
             placeholder="Enter rental terms, deposit requirements, delivery conditions, usage restrictions, etc."
-            className="w-full resize-none rounded-xl border border-gray-300 px-4 py-3 text-gray-900 outline-none transition focus:border-green-600 focus:ring-2 focus:ring-green-100"
+            className={`${inputClass} resize-y`}
           />
         </section>
 
-        {/* Review Notice */}
+        {/* Admin review notice */}
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4">
           <div className="flex gap-3">
             <Package className="mt-0.5 shrink-0 text-amber-700" size={20} />
@@ -665,7 +645,7 @@ const AddEquipmentPage = () => {
           </div>
         </div>
 
-        {/* Submit Buttons */}
+        {/* Actions */}
         <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
           <Link
             href="/owner/dashboard/my-equipment"
@@ -695,9 +675,7 @@ const AddEquipmentPage = () => {
       </form>
     </div>
   );
-};
-
-export default AddEquipmentPage;
+}
 
 
 

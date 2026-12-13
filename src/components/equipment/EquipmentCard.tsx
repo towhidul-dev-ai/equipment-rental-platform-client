@@ -17,7 +17,18 @@ interface EquipmentCardProps {
 export default function EquipmentCard({
   equipment,
 }: EquipmentCardProps) {
-  const isAvailable = equipment.quantity > 0;
+  const isAvailable =
+    equipment.status === "approved" && equipment.quantity > 0;
+
+  const rentalTypeLabels: Record<string, string> = {
+    daily: "Day",
+    weekly: "Week",
+    monthly: "Month",
+  };
+
+  const rentalPeriod =
+    rentalTypeLabels[equipment.rentalType.toLowerCase()] ??
+    equipment.rentalType;
 
   return (
     <article className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-xl">
@@ -27,6 +38,7 @@ export default function EquipmentCard({
           <img
             src={equipment.image}
             alt={equipment.name}
+            loading="lazy"
             className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
           />
         ) : (
@@ -63,11 +75,13 @@ export default function EquipmentCard({
           </h3>
         </div>
 
+        {/* Location */}
         <div className="mb-4 flex items-center gap-2 text-sm text-slate-500">
           <MapPin size={16} className="shrink-0 text-green-600" />
           <span className="truncate">{equipment.location}</span>
         </div>
 
+        {/* Price and Details */}
         <div className="flex items-center justify-between border-t border-slate-100 pt-4">
           <div>
             <p className="text-xs text-slate-500">Rental Price</p>
@@ -75,27 +89,18 @@ export default function EquipmentCard({
             <p className="mt-1 text-xl font-bold text-green-700">
               ৳{Number(equipment.price).toLocaleString("en-BD")}
               <span className="ml-1 text-xs font-medium text-slate-500">
-                / {equipment.rentalType}
+                / {rentalPeriod}
               </span>
             </p>
           </div>
 
-
           <Link
-  href={`/equipment/${encodeURIComponent(String(equipment._id))}`}
-  className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
->
-  Details
-  <ArrowRight size={16} />
-</Link>
-
-          {/* <Link
-            href={`/equipment/${equipment._id}`}
+            href={`/equipment/${encodeURIComponent(String(equipment._id))}`}
             className="inline-flex items-center gap-2 rounded-xl bg-green-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-800"
           >
             Details
             <ArrowRight size={16} />
-          </Link> */}
+          </Link>
         </div>
       </div>
     </article>

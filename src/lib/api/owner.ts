@@ -1,9 +1,362 @@
 
+// import { apiFetch } from "./apiFetch";
+
+// // ==========================================
+// // TYPES
+// // ==========================================
+
+// export type EquipmentStatus = "pending" | "approved" | "rejected";
+
+// export type Equipment = {
+//   _id: string;
+//   name: string;
+//   description: string;
+//   category: string;
+//   location: string;
+//   price: number;
+//   rentalType: "daily" | "weekly" | "monthly";
+//   quantity: number;
+//   condition: "new" | "like-new" | "good" | "fair";
+//   brand?: string;
+//   model?: string;
+//   image: string;
+//   additionalImages?: string[];
+//   terms?: string;
+//   ownerId: string;
+//   status: EquipmentStatus;
+//   createdAt?: string;
+//   updatedAt?: string;
+// };
+
+// export type EquipmentInput = Omit<
+//   Equipment,
+//   "_id" | "ownerId" | "status" | "createdAt" | "updatedAt"
+// >;
+
+// export type EquipmentUpdateInput = Partial<EquipmentInput>;
+
+// export type EquipmentResponse = {
+//   success: boolean;
+//   message?: string;
+//   count: number;
+//   data: Equipment[];
+// };
+
+// export type OwnerRental = {
+//   _id: string;
+//   equipmentId: string;
+//   customerId: string;
+//   ownerId?: string;
+//   startDate: string;
+//   endDate: string;
+//   quantity: number;
+//   totalPrice: number;
+//   bookingStatus: "pending" | "approved" | "rejected" | "cancelled";
+//   paymentStatus: "pending" | "paid" | "failed" | "refunded";
+//   createdAt?: string;
+
+//   customer?: {
+//     id?: string;
+//     name?: string;
+//     email?: string;
+//     image?: string;
+//   } | null;
+
+//   equipment?: {
+//     _id?: string;
+//     name?: string;
+//     image?: string;
+//   } | null;
+// };
+
+// export type OwnerProfile = {
+//   ownerId: string;
+//   name: string;
+//   email: string;
+//   phone: string;
+//   avatarUrl: string;
+//   businessName: string;
+//   businessDescription: string;
+//   businessPhone: string;
+//   businessLocation: string;
+//   deliveryAddress: {
+//     street: string;
+//     city: string;
+//     district: string;
+//     postalCode: string;
+//     instructions: string;
+//   };
+//   createdAt?: string;
+//   updatedAt?: string;
+// };
+
+// type ApiResponse<T> = {
+//   success: boolean;
+//   message?: string;
+//   count?: number;
+//   data?: T;
+//   equipment?: T;
+// };
+
+// // ==========================================
+// // COMMON API REQUEST
+// // ==========================================
+
+// async function request<T>(
+//   endpoint: string,
+//   options: RequestInit = {}
+// ): Promise<T> {
+//   return apiFetch<T>(endpoint, {
+//     ...options,
+//     headers: {
+//       "Content-Type": "application/json",
+//       ...options.headers,
+//     },
+//   });
+// }
+
+// // ==========================================
+// // RESPONSE NORMALIZATION
+// // ==========================================
+
+// function normalizeEquipmentList(
+//   response: EquipmentResponse | {
+//     success: boolean;
+//     message?: string;
+//     count?: number;
+//     equipment?: Equipment[];
+//   }
+// ): EquipmentResponse {
+//   const result = response as EquipmentResponse & {
+//     equipment?: Equipment[];
+//   };
+
+//   const equipment = Array.isArray(result.data)
+//     ? result.data
+//     : Array.isArray(result.equipment)
+//       ? result.equipment
+//       : [];
+
+//   return {
+//     success: result.success,
+//     message: result.message,
+//     count: result.count ?? equipment.length,
+//     data: equipment,
+//   };
+// }
+
+// // ==========================================
+// // EQUIPMENT APIs
+// // ==========================================
+
+// // Add equipment
+// // POST /owner/equipment
+
+// export async function addEquipment(
+//   data: EquipmentInput
+// ): Promise<ApiResponse<Equipment>> {
+//   const response = await request<ApiResponse<Equipment>>(
+//     "/owner/equipment",
+//     {
+//       method: "POST",
+//       body: JSON.stringify(data),
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(response.message || "Failed to add equipment.");
+//   }
+
+//   return response;
+// }
+
+// // Get all equipment belonging to logged-in owner
+// // GET /owner/equipment
+
+// export async function getMyEquipment(): Promise<EquipmentResponse> {
+//   const response = await request<
+//     EquipmentResponse & { equipment?: Equipment[] }
+//   >("/owner/equipment", {
+//     method: "GET",
+//     cache: "no-store",
+//   });
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to load your equipment."
+//     );
+//   }
+
+//   return normalizeEquipmentList(response);
+// }
+
+// // Get owner equipment details
+// // GET /owner/equipment/:id
+
+// export async function getOwnerEquipmentDetails(
+//   equipmentId: string
+// ): Promise<ApiResponse<Equipment>> {
+//   if (!equipmentId) {
+//     throw new Error("Equipment ID is required.");
+//   }
+
+//   const response = await request<ApiResponse<Equipment>>(
+//     `/owner/equipment/${encodeURIComponent(equipmentId)}`,
+//     {
+//       method: "GET",
+//       cache: "no-store",
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to load equipment details."
+//     );
+//   }
+
+//   return response;
+// }
+
+// // Update equipment
+// // PATCH /equipment/:id
+
+// export async function updateEquipment(
+//   id: string,
+//   data: EquipmentUpdateInput
+// ): Promise<ApiResponse<Equipment>> {
+//   if (!id) {
+//     throw new Error("Equipment ID is required.");
+//   }
+
+//   const response = await request<ApiResponse<Equipment>>(
+//     `/equipment/${encodeURIComponent(id)}`,
+//     {
+//       method: "PATCH",
+//       body: JSON.stringify(data),
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to update equipment."
+//     );
+//   }
+
+//   return response;
+// }
+
+// // Delete equipment
+// // DELETE /equipment/:id
+
+// export async function deleteEquipment(
+//   id: string
+// ): Promise<ApiResponse<null>> {
+//   if (!id) {
+//     throw new Error("Equipment ID is required.");
+//   }
+
+//   const response = await request<ApiResponse<null>>(
+//     `/equipment/${encodeURIComponent(id)}`,
+//     {
+//       method: "DELETE",
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to delete equipment."
+//     );
+//   }
+
+//   return response;
+// }
+
+// // ==========================================
+// // RENTAL APIs
+// // ==========================================
+
+// // GET /owner/rentals
+
+// export async function getMyRentals(): Promise<
+//   ApiResponse<OwnerRental[]>
+// > {
+//   const response = await request<ApiResponse<OwnerRental[]>>(
+//     "/owner/rentals",
+//     {
+//       method: "GET",
+//       cache: "no-store",
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to load your rentals."
+//     );
+//   }
+
+//   return response;
+// }
+
+// // ==========================================
+// // OWNER PROFILE APIs
+// // ==========================================
+
+// // GET /owner/profile
+
+// export async function getOwnerProfile(): Promise<
+//   ApiResponse<OwnerProfile>
+// > {
+//   const response = await request<ApiResponse<OwnerProfile>>(
+//     "/owner/profile",
+//     {
+//       method: "GET",
+//       cache: "no-store",
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to load owner profile."
+//     );
+//   }
+
+//   return response;
+// }
+
+// // PUT /owner/profile
+
+// export async function updateOwnerProfile(
+//   data: Omit<
+//     OwnerProfile,
+//     "ownerId" | "createdAt" | "updatedAt"
+//   >
+// ): Promise<ApiResponse<OwnerProfile>> {
+//   const response = await request<ApiResponse<OwnerProfile>>(
+//     "/owner/profile",
+//     {
+//       method: "PUT",
+//       body: JSON.stringify(data),
+//     }
+//   );
+
+//   if (!response.success) {
+//     throw new Error(
+//       response.message || "Unable to update owner profile."
+//     );
+//   }
+
+//   return response;
+// }
+
+
+
 import { apiFetch } from "./apiFetch";
 
 // ==========================================
-// TYPES
+// EQUIPMENT TYPES
 // ==========================================
+
+export type EquipmentStatus = "pending" | "approved" | "rejected";
 
 export type Equipment = {
   _id: string;
@@ -21,7 +374,7 @@ export type Equipment = {
   additionalImages?: string[];
   terms?: string;
   ownerId: string;
-  status: "pending" | "approved" | "rejected";
+  status: EquipmentStatus;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -31,11 +384,104 @@ export type EquipmentInput = Omit<
   "_id" | "ownerId" | "status" | "createdAt" | "updatedAt"
 >;
 
+export type EquipmentUpdateInput = Partial<EquipmentInput>;
+
 export type EquipmentResponse = {
   success: boolean;
+  message?: string;
   count: number;
   data: Equipment[];
 };
+
+// ==========================================
+// OWNER RENTAL TYPES
+// ==========================================
+
+export type OwnerRental = {
+  _id: string;
+  id?: string;
+  bookingId?: string;
+
+  equipmentId: string;
+  customerId: string;
+  ownerId?: string;
+
+  startDate: string;
+  endDate: string;
+
+  rentalStartDate?: string;
+  rentalEndDate?: string;
+
+  bookingDate?: string | null;
+  createdAt?: string | null;
+  created_at?: string | null;
+  updatedAt?: string | null;
+
+  rentalDuration?: number;
+  rentalDays?: number;
+
+  quantity?: number;
+  requiredQuantity?: number;
+
+  totalAmount?: number | string;
+  bookingAmount?: number | string;
+  totalPrice?: number | string;
+  amount?: number | string;
+
+  currency?: string;
+
+  bookingStatus?: string;
+  paymentStatus?: string;
+  status?: string;
+
+  // Customer information
+  customerInfo?: {
+    id?: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    image?: string;
+    profileImage?: string;
+  } | null;
+
+  customer?: {
+    id?: string;
+    name?: string;
+    email?: string;
+    phone?: string;
+    image?: string;
+    profileImage?: string;
+  } | null;
+
+  customerName?: string;
+  customerEmail?: string;
+  customerPhone?: string;
+  customerImage?: string;
+
+  // Equipment information
+  equipmentInfo?: {
+    _id?: string;
+    name?: string;
+    category?: string;
+    image?: string;
+  } | null;
+
+  equipment?: {
+    _id?: string;
+    name?: string;
+    category?: string;
+    image?: string;
+    price?: number;
+  } | null;
+
+  equipmentName?: string;
+  equipmentCategory?: string;
+  equipmentImage?: string;
+};
+
+// ==========================================
+// OWNER PROFILE TYPE
+// ==========================================
 
 export type OwnerProfile = {
   ownerId: string;
@@ -47,6 +493,7 @@ export type OwnerProfile = {
   businessDescription: string;
   businessPhone: string;
   businessLocation: string;
+
   deliveryAddress: {
     street: string;
     city: string;
@@ -54,549 +501,282 @@ export type OwnerProfile = {
     postalCode: string;
     instructions: string;
   };
+
   createdAt?: string;
   updatedAt?: string;
 };
+
+// ==========================================
+// API RESPONSE TYPES
+// ==========================================
 
 type ApiResponse<T> = {
   success: boolean;
   message?: string;
   count?: number;
-  data: T;
+  data?: T;
+  equipment?: T;
+  rentals?: T;
 };
 
 // ==========================================
-// COMMON API REQUEST FUNCTION
+// COMMON API REQUEST
 // ==========================================
 
 async function request<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
-  return apiFetch(endpoint, options) as Promise<T>;
+  return apiFetch<T>(endpoint, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+  });
+}
+
+// ==========================================
+// RESPONSE NORMALIZATION
+// ==========================================
+
+function normalizeEquipmentList(
+  response: ApiResponse<Equipment[]> 
+): EquipmentResponse {
+  const equipment = Array.isArray(response.data)
+    ? response.data
+    : Array.isArray(response.equipment)
+      ? response.equipment
+      : [];
+
+  return {
+    success: response.success,
+    message: response.message,
+    count: response.count ?? equipment.length,
+    data: equipment,
+  };
+}
+
+function normalizeRentalList(
+  response: ApiResponse<OwnerRental[]>
+): ApiResponse<OwnerRental[]> {
+  const rentals = Array.isArray(response.data)
+    ? response.data
+    : Array.isArray(response.rentals)
+      ? response.rentals
+      : [];
+
+  return {
+    success: response.success,
+    message: response.message,
+    count: response.count ?? rentals.length,
+    data: rentals,
+  };
 }
 
 // ==========================================
 // EQUIPMENT APIs
 // ==========================================
 
+// POST /owner/equipment
 // Add equipment
-export const addEquipment = (data: EquipmentInput) =>
-  request<ApiResponse<Equipment>>("/owner/equipment", {
-    method: "POST",
-    body: JSON.stringify(data),
-  });
 
-// Get all equipment belonging to logged-in owner
-export const getMyEquipment = () =>
-  request<EquipmentResponse>("/owner/equipment", {
-    method: "GET",
-    cache: "no-store",
-  });
+export async function addEquipment(
+  data: EquipmentInput
+): Promise<ApiResponse<Equipment>> {
+  const response = await request<ApiResponse<Equipment>>(
+    "/owner/equipment",
+    {
+      method: "POST",
+      body: JSON.stringify(data),
+    }
+  );
 
-// Get owner equipment details
-// Backend route still needs to be reviewed for JWT protection.
-export const getOwnerEquipmentDetails = (
-  ownerId: string,
-  equipmentId: string
-) =>
-  request<ApiResponse<Equipment>>(
-    `/owner/${ownerId}/equipment/${equipmentId}`,
+  if (!response.success) {
+    throw new Error(
+      response.message || "Failed to add equipment."
+    );
+  }
+
+  return response;
+}
+
+// GET /owner/equipment
+// Get equipment belonging to logged-in owner
+
+export async function getMyEquipment(): Promise<EquipmentResponse> {
+  const response = await request<ApiResponse<Equipment[]>>(
+    "/owner/equipment",
     {
       method: "GET",
       cache: "no-store",
     }
   );
 
+  if (!response.success) {
+    throw new Error(
+      response.message || "Unable to load your equipment."
+    );
+  }
+
+  return normalizeEquipmentList(response);
+}
+
+// GET /owner/equipment/:id
+// Get owner equipment details
+
+export async function getOwnerEquipmentDetails(
+  equipmentId: string
+): Promise<ApiResponse<Equipment>> {
+  if (!equipmentId) {
+    throw new Error("Equipment ID is required.");
+  }
+
+  const response = await request<ApiResponse<Equipment>>(
+    `/owner/equipment/${encodeURIComponent(equipmentId)}`,
+    {
+      method: "GET",
+      cache: "no-store",
+    }
+  );
+
+  if (!response.success) {
+    throw new Error(
+      response.message || "Unable to load equipment details."
+    );
+  }
+
+  return response;
+}
+
+// PATCH /equipment/:id
 // Update equipment
-export const updateEquipment = (
+
+export async function updateEquipment(
   id: string,
-  data: Partial<Equipment>
-) =>
-  request<ApiResponse<Equipment>>(`/equipment/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify(data),
-  });
+  data: EquipmentUpdateInput
+): Promise<ApiResponse<Equipment>> {
+  if (!id) {
+    throw new Error("Equipment ID is required.");
+  }
 
+  const response = await request<ApiResponse<Equipment>>(
+    `/equipment/${encodeURIComponent(id)}`,
+    {
+      method: "PATCH",
+      body: JSON.stringify(data),
+    }
+  );
+
+  if (!response.success) {
+    throw new Error(
+      response.message || "Unable to update equipment."
+    );
+  }
+
+  return response;
+}
+
+// DELETE /equipment/:id
 // Delete equipment
-export const deleteEquipment = (id: string) =>
-  request<ApiResponse<null>>(`/equipment/${id}`, {
-    method: "DELETE",
-  });
+
+export async function deleteEquipment(
+  id: string
+): Promise<ApiResponse<null>> {
+  if (!id) {
+    throw new Error("Equipment ID is required.");
+  }
+
+  const response = await request<ApiResponse<null>>(
+    `/equipment/${encodeURIComponent(id)}`,
+    {
+      method: "DELETE",
+    }
+  );
+
+  if (!response.success) {
+    throw new Error(
+      response.message || "Unable to delete equipment."
+    );
+  }
+
+  return response;
+}
 
 // ==========================================
-// RENTAL APIs
+// OWNER RENTAL APIs
 // ==========================================
 
-// Get rentals belonging to logged-in owner
-export const getMyRentals = () =>
-  request<ApiResponse<any[]>>("/owner/rentals", {
-    method: "GET",
-    cache: "no-store",
-  });
+// GET /owner/rentals
+// Retrieve rentals belonging to the authenticated owner.
+
+export async function getMyRentals(): Promise<
+  ApiResponse<OwnerRental[]>
+> {
+  const response = await request<ApiResponse<OwnerRental[]>>(
+    "/owner/rentals",
+    {
+      method: "GET",
+      cache: "no-store",
+    }
+  );
+
+  if (!response || !response.success) {
+    throw new Error(
+      response?.message || "Unable to load your rentals."
+    );
+  }
+
+  return normalizeRentalList(response);
+}
 
 // ==========================================
 // OWNER PROFILE APIs
 // ==========================================
 
-// Get logged-in owner's profile
-export const getOwnerProfile = () =>
-  request<ApiResponse<OwnerProfile>>("/owner/profile", {
-    method: "GET",
-    cache: "no-store",
-  });
+// GET /owner/profile
 
-// Update logged-in owner's profile
-export const updateOwnerProfile = (
+export async function getOwnerProfile(): Promise<
+  ApiResponse<OwnerProfile>
+> {
+  const response = await request<ApiResponse<OwnerProfile>>(
+    "/owner/profile",
+    {
+      method: "GET",
+      cache: "no-store",
+    }
+  );
+
+  if (!response.success) {
+    throw new Error(
+      response.message || "Unable to load owner profile."
+    );
+  }
+
+  return response;
+}
+
+// PUT /owner/profile
+
+export async function updateOwnerProfile(
   data: Omit<
     OwnerProfile,
     "ownerId" | "createdAt" | "updatedAt"
   >
-) =>
-  request<ApiResponse<OwnerProfile>>("/owner/profile", {
-    method: "PUT",
-    body: JSON.stringify(data),
-  });
+): Promise<ApiResponse<OwnerProfile>> {
+  const response = await request<ApiResponse<OwnerProfile>>(
+    "/owner/profile",
+    {
+      method: "PUT",
+      body: JSON.stringify(data),
+    }
+  );
 
+  if (!response.success) {
+    throw new Error(
+      response.message || "Unable to update owner profile."
+    );
+  }
 
-// // ==========================================
-// // TYPES
-// // ==========================================
-
-// import { apiFetch } from "./apiFetch";
-
-// export type Equipment = {
-//   _id: string;
-//   name: string;
-//   description: string;
-//   category: string;
-//   location: string;
-//   price: number;
-//   rentalType: "daily" | "weekly" | "monthly";
-//   quantity: number;
-//   condition: "new" | "like-new" | "good" | "fair";
-//   brand?: string;
-//   model?: string;
-//   image: string;
-//   additionalImages?: string[];
-//   terms?: string;
-//   ownerId: string;
-//   status: "pending" | "approved" | "rejected";
-//   createdAt?: string;
-//   updatedAt?: string;
-// };
-
-// export type EquipmentInput = Omit<
-//   Equipment,
-//   "_id" | "ownerId" | "status" | "createdAt" | "updatedAt"
-// >;
-
-// export type EquipmentResponse = {
-//   success: boolean;
-//   count: number;
-//   data: Equipment[];
-// };
-
-// export type OwnerProfile = {
-//   ownerId: string;
-//   name: string;
-//   email: string;
-//   phone: string;
-//   avatarUrl: string;
-//   businessName: string;
-//   businessDescription: string;
-//   businessPhone: string;
-//   businessLocation: string;
-//   deliveryAddress: {
-//     street: string;
-//     city: string;
-//     district: string;
-//     postalCode: string;
-//     instructions: string;
-//   };
-//   createdAt?: string;
-//   updatedAt?: string;
-// };
-
-// type ApiResponse<T> = {
-//   success: boolean;
-//   message?: string;
-//   count?: number;
-//   data: T;
-// };
-
-// // ==========================================
-// // COMMON API REQUEST FUNCTION
-// // ==========================================
-
-// async function request<T>(
-//   endpoint: string,
-//   options: RequestInit = {}
-// ): Promise<T> {
-//   return apiFetch(endpoint, options) as Promise<T>;
-// }
-
-// // ==========================================
-// // EQUIPMENT APIs
-// // ==========================================
-
-// // Add equipment
-// // Backend JWT protection still needs to be checked.
-// // export const addEquipment = (
-// //   ownerId: string,
-// //   data: EquipmentInput
-// // ) =>
-// //   request<ApiResponse<Equipment>>(
-// //     `/owner/${ownerId}/equipment`,
-// //     {
-// //       method: "POST",
-// //       body: JSON.stringify(data),
-// //     }
-// //   );
-
-// export const addEquipment = (data: EquipmentInput) =>
-//   request<ApiResponse<Equipment>>("/owner/equipment", {
-//     method: "POST",
-//     body: JSON.stringify(data),
-//   });
-
-
-// // Get all equipment belonging to logged-in owner
-// // Uses JWT identity instead of ownerId in the URL.
-// export const getMyEquipment = () =>
-//   request<EquipmentResponse>("/owner/equipment", {
-//     method: "GET",
-//     cache: "no-store",
-//   });
-
-// // Get equipment details
-// export const getOwnerEquipmentDetails = (
-//   ownerId: string,
-//   equipmentId: string
-// ) =>
-//   request<ApiResponse<Equipment>>(
-//     `/owner/${ownerId}/equipment/${equipmentId}`,
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // Update equipment
-
-// export const updateEquipment = (
-//   id: string,
-//   data: Partial<Equipment>
-// ) =>
-//   request<ApiResponse<Equipment>>(
-//     `/equipment/${id}`,
-//     {
-//       method: "PATCH",
-//       body: JSON.stringify(data),
-//     }
-//   );
-// // export const updateEquipment = (
-// //   id: string,
-// //   ownerId: string,
-// //   data: Partial<Equipment>
-// // ) =>
-// //   request<ApiResponse<Equipment>>(
-// //     `/equipment/${id}`,
-// //     {
-// //       method: "PATCH",
-// //       body: JSON.stringify({
-// //         ...data,
-// //         ownerId,
-// //       }),
-// //     }
-// //   );
-
-// // Delete equipment
-
-
-// export const deleteEquipment = (id: string) =>
-//   request<ApiResponse<null>>(
-//     `/equipment/${id}`,
-//     {
-//       method: "DELETE",
-//     }
-//   );
-
-// // export const deleteEquipment = (
-// //   id: string,
-// //   ownerId: string
-// // ) =>
-// //   request<ApiResponse<null>>(
-// //     `/equipment/${id}`,
-// //     {
-// //       method: "DELETE",
-// //       body: JSON.stringify({ ownerId }),
-// //     }
-// //   );
-
-// // ==========================================
-// // RENTAL APIs
-// // ==========================================
-
-// export const getMyRentals = (ownerId: string) =>
-//   request<ApiResponse<any[]>>(
-//     "/owner/rentals",
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // ==========================================
-// // OWNER PROFILE APIs
-// // ==========================================
-
-// // Get owner profile
-// export const getOwnerProfile = (ownerId: string) =>
-//   request<ApiResponse<OwnerProfile>>(
-//     "/owner/profile",
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // Update owner profile
-// // export const updateOwnerProfile = (
-// //   ownerId: string,
-// //   data: Omit<
-// //     OwnerProfile,
-// //     "ownerId" | "createdAt" | "updatedAt"
-// //   >
-// // ) =>
-// //   request<ApiResponse<OwnerProfile>>(
-// //     `/owner/${ownerId}/profile`,
-// //     {
-// //       method: "PUT",
-// //       body: JSON.stringify(data),
-// //     }
-// //   );
-
-// export const updateOwnerProfile = (
-//   data: Omit<
-//     OwnerProfile,
-//     "ownerId" | "createdAt" | "updatedAt"
-//   >
-// ) =>
-//   request<ApiResponse<OwnerProfile>>("/owner/profile", {
-//     method: "PUT",
-//     body: JSON.stringify(data),
-//   });
-
-
-
-// const API_URL = process.env.NEXT_PUBLIC_API_URL;
-
-// // ==========================================
-// // TYPES
-// // ==========================================
-
-// export type Equipment = {
-//   _id: string;
-//   name: string;
-//   description: string;
-//   category: string;
-//   location: string;
-//   price: number;
-//   rentalType: "daily" | "weekly" | "monthly";
-//   quantity: number;
-//   condition: "new" | "like-new" | "good" | "fair";
-//   brand?: string;
-//   model?: string;
-//   image: string;
-//   additionalImages?: string[];
-//   terms?: string;
-//   ownerId: string;
-//   status: "pending" | "approved" | "rejected";
-//   createdAt?: string;
-//   updatedAt?: string;
-// };
-
-// export type EquipmentInput = Omit<
-//   Equipment,
-//   "_id" | "ownerId" | "status" | "createdAt" | "updatedAt"
-// >;
-
-// export type EquipmentResponse = {
-//   success: boolean;
-//   count: number;
-//   data: Equipment[];
-// };
-
-// export type OwnerProfile = {
-//   ownerId: string;
-//   name: string;
-//   email: string;
-//   phone: string;
-//   avatarUrl: string;
-//   businessName: string;
-//   businessDescription: string;
-//   businessPhone: string;
-//   businessLocation: string;
-//   deliveryAddress: {
-//     street: string;
-//     city: string;
-//     district: string;
-//     postalCode: string;
-//     instructions: string;
-//   };
-//   createdAt?: string;
-//   updatedAt?: string;
-// };
-
-// type ApiResponse<T> = {
-//   success: boolean;
-//   message?: string;
-//   count?: number;
-//   data: T;
-// };
-
-// // ==========================================
-// // COMMON API REQUEST FUNCTION
-// // ==========================================
-
-// async function request<T>(
-//   endpoint: string,
-//   options: RequestInit = {}
-// ): Promise<T> {
-//   if (!API_URL) {
-//     throw new Error("NEXT_PUBLIC_API_URL is not configured.");
-//   }
-
-//   const response = await fetch(`${API_URL}${endpoint}`, {
-//     ...options,
-//     credentials: "include",
-//     headers: {
-//       "Content-Type": "application/json",
-//       ...options.headers,
-//     },
-//   });
-
-//   const result = await response.json().catch(() => null);
-
-//   if (!response.ok || result?.success === false) {
-//     throw new Error(
-//       result?.message || `Request failed (${response.status})`
-//     );
-//   }
-
-//   return result as T;
-// }
-
-// // ==========================================
-// // EQUIPMENT APIs
-// // ==========================================
-
-// // Add equipment
-// export const addEquipment = (
-//   ownerId: string,
-//   data: EquipmentInput
-// ) =>
-//   request<ApiResponse<Equipment>>(
-//     `/owner/${ownerId}/equipment`,
-//     {
-//       method: "POST",
-//       body: JSON.stringify(data),
-//     }
-//   );
-
-// // Get all equipment belonging to owner
-// export const getMyEquipment = (ownerId: string) =>
-//   request<EquipmentResponse>(
-//     `/owner/${ownerId}/equipment`,
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // Get equipment details
-// export const getOwnerEquipmentDetails = (
-//   ownerId: string,
-//   equipmentId: string
-// ) =>
-//   request<ApiResponse<Equipment>>(
-//     `/owner/${ownerId}/equipment/${equipmentId}`,
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // Update equipment
-// export const updateEquipment = (
-//   id: string,
-//   ownerId: string,
-//   data: Partial<Equipment>
-// ) =>
-//   request<ApiResponse<Equipment>>(
-//     `/equipment/${id}`,
-//     {
-//       method: "PATCH",
-//       body: JSON.stringify({
-//         ...data,
-//         ownerId,
-//       }),
-//     }
-//   );
-
-// // Delete equipment
-// export const deleteEquipment = (
-//   id: string,
-//   ownerId: string
-// ) =>
-//   request<ApiResponse<null>>(
-//     `/equipment/${id}`,
-//     {
-//       method: "DELETE",
-//       body: JSON.stringify({ ownerId }),
-//     }
-//   );
-
-// // ==========================================
-// // RENTAL APIs
-// // ==========================================
-
-// export const getMyRentals = (ownerId: string) =>
-//   request<ApiResponse<any[]>>(
-//     `/owner/${ownerId}/rentals`,
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // ==========================================
-// // OWNER PROFILE APIs
-// // ==========================================
-
-// // Get owner profile
-// export const getOwnerProfile = (ownerId: string) =>
-//   request<ApiResponse<OwnerProfile>>(
-//     `/owner/${ownerId}/profile`,
-//     {
-//       method: "GET",
-//       cache: "no-store",
-//     }
-//   );
-
-// // Update owner profile
-// export const updateOwnerProfile = (
-//   ownerId: string,
-//   data: Omit<
-//     OwnerProfile,
-//     "ownerId" | "createdAt" | "updatedAt"
-//   >
-// ) =>
-//   request<ApiResponse<OwnerProfile>>(
-//     `/owner/${ownerId}/profile`,
-//     {
-//       method: "PUT",
-//       body: JSON.stringify(data),
-//     }
-//   );
+  return response;
+}

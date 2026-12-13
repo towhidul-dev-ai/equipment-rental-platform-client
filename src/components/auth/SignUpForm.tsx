@@ -102,13 +102,18 @@ const SignUpForm = () => {
 //   });
 // };
 
-    const handleGitHubSignUp = async () => {
-     await authClient.signIn.social({
-       provider: "github",
-       callbackURL: "http://localhost:3000/",
-       errorCallbackURL: "http://localhost:3000/login",
-     });
-   };
+    const handleGoogleSignUp = async () => {
+  try {
+    await authClient.signIn.social({
+      provider: "google",
+      callbackURL: "/",
+      errorCallbackURL: "/signup",
+    });
+  } catch (error) {
+    console.error("Google sign-up error:", error);
+    toast.error("Unable to sign up with Google.");
+  }
+};
 
   return (
     <div className="grid overflow-hidden rounded-3xl border border-gray-200 bg-white shadow-xl lg:grid-cols-2">
@@ -354,23 +359,41 @@ const SignUpForm = () => {
             <div className="h-px flex-1 bg-gray-200" />
           </div>
 
-         <Button
-  type="button"
+     
+{/* GOOGLE */}
+
+<Button
   variant="outline"
-  onClick={handleGitHubSignUp}
-  className="h-12 w-full"
+  type="button"
+  onClick={handleGoogleSignUp}
+  className="h-12 w-full rounded-xl border-gray-200 hover:bg-gray-50"
 >
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="currentColor"
+    viewBox="0 0 48 48"
     className="mr-2 h-5 w-5"
   >
-    <path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.56v-2.02c-3.23.7-3.91-1.37-3.91-1.37-.53-1.35-1.29-1.71-1.29-1.71-1.06-.73.08-.72.08-.72 1.17.08 1.78 1.2 1.78 1.2 1.04 1.78 2.73 1.27 3.4.97.11-.76.41-1.27.74-1.56-2.58-.29-5.3-1.29-5.3-5.73 0-1.27.45-2.3 1.2-3.11-.12-.29-.52-1.47.11-3.07 0 0 .98-.31 3.16 1.19a10.98 10.98 0 0 1 5.76 0c2.18-1.5 3.15-1.19 3.15-1.19.63 1.6.24 2.78.12 3.07.75.81 1.2 1.84 1.2 3.11 0 4.45-2.72 5.43-5.31 5.72.42.36.79 1.06.79 2.14v3.18c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z" />
+    <path
+      fill="#4285F4"
+      d="M43.611 20.083H42V20H24v8h11.303C33.662 32.659 29.223 36 24 36c-6.627 0-12-5.373-12-12s5.373-12 12-12c3.059 0 5.842 1.154 7.961 3.039l5.657-5.657C34.046 6.053 29.268 4 24 4 12.955 4 4 12.955 4 24s8.955 20 20 20 20-8.955 20-20c0-1.341-.138-2.65-.389-3.917z"
+    />
+    <path
+      fill="#34A853"
+      d="M24 44c5.268 0 10.006-1.956 13.58-5.14l-7.73-6C28.05 34.1 26.1 35 24 35c-5.2 0-9.62-3.32-11.2-7.95l-7.98 6.19C8.76 39.54 15.78 44 24 44z"
+    />
+    <path
+      fill="#FBBC05"
+      d="M12.8 27.05a12 12 0 0 1 0-6.1l-7.98-6.19a20 20 0 0 0 0 18.48l7.98-6.19z"
+    />
+    <path
+      fill="#EA4335"
+      d="M24 12c3.1 0 5.9 1.2 8.1 3.1l6.1-6.1C34.6 5.1 29.7 4 24 4 15.8 4 8.8 8.5 4.8 15l8 6C14.4 16 18.8 12 24 12z"
+    />
   </svg>
 
-  Sign up with GitHub
+  Continue with Google
 </Button>
+
 
           {/* Login Link */}
           <p className="mt-8 text-center text-sm text-gray-500">

@@ -66,7 +66,6 @@
 // }
 
 
-
 const API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -87,18 +86,20 @@ export interface FeaturedEquipment {
   additionalImages?: string[];
   terms?: string;
   status: string;
+  featured?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
 
 interface FeaturedEquipmentResponse {
   success: boolean;
-  count: number;
-  data: FeaturedEquipment[];
+  equipment: FeaturedEquipment[];
   message?: string;
 }
 
-export async function getFeaturedEquipment(): Promise<FeaturedEquipment[]> {
+export async function getFeaturedEquipment(): Promise<
+  FeaturedEquipment[]
+> {
   const response = await fetch(
     `${API_URL}/api/featured-equipment`,
     {
@@ -107,7 +108,8 @@ export async function getFeaturedEquipment(): Promise<FeaturedEquipment[]> {
     }
   );
 
-  const result: FeaturedEquipmentResponse = await response.json();
+  const result: FeaturedEquipmentResponse =
+    await response.json();
 
   if (!response.ok || !result.success) {
     throw new Error(
@@ -115,5 +117,9 @@ export async function getFeaturedEquipment(): Promise<FeaturedEquipment[]> {
     );
   }
 
-  return result.data;
+  if (!Array.isArray(result.equipment)) {
+    throw new Error("Invalid featured equipment response.");
+  }
+
+  return result.equipment;
 }

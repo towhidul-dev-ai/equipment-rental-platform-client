@@ -335,11 +335,13 @@
 
 
 
+
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
+
 import {
   Menu,
   X,
@@ -349,6 +351,7 @@ import {
   LogOut,
   UserRound,
 } from "lucide-react";
+
 import { authClient } from "@/lib/auth-client";
 
 type UserRole = "customer" | "owner" | "admin";
@@ -375,44 +378,62 @@ const Navbar = () => {
 
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const user = session?.user;
 
-  const role = (
-    user as (typeof user & { role?: string }) | undefined
-  )?.role;
+  const role = (user as (typeof user & { role?: string }) | undefined)?.role;
 
-  // Always provide a valid dashboard route.
-  const dashboardPath =
-    role && role in dashboardRoutes
-      ? dashboardRoutes[role as UserRole]
-      : dashboardRoutes.customer;
+  const isValidRole = (value?: string): value is UserRole =>
+    value === "customer" || value === "owner" || value === "admin";
 
-  const isActive = (href: string) => {
-    if (href === "/") return pathname === "/";
-    if (href === "/equipment") return pathname.startsWith("/equipment");
-    return false;
-  };
+  const dashboardPath = isValidRole(role)
+    ? dashboardRoutes[role]
+    : "/signin";
 
   const closeMenus = () => {
     setIsMenuOpen(false);
     setIsProfileOpen(false);
   };
 
+  const isActive = (href: string) => {
+    if (href === "/") {
+      return pathname === "/";
+    }
+
+    if (href === "/equipment") {
+      return pathname.startsWith("/equipment");
+    }
+
+    if (href.startsWith("/#")) {
+      return pathname === "/" &&
+        typeof window !== "undefined" &&
+        window.location.hash === href.substring(1);
+    }
+
+    return pathname === href || pathname.startsWith(`${href}/`);
+  };
+
   const handleLogout = async () => {
+    if (isLoggingOut) return;
+
+    setIsLoggingOut(true);
     closeMenus();
 
     try {
-      await authClient.signOut({
-        fetchOptions: {
-          onSuccess: () => {
-            router.push("/");
-            router.refresh();
-          },
-        },
-      });
+      const result = await authClient.signOut();
+
+      if (result.error) {
+        console.error("Logout error:", result.error);
+        return;
+      }
+
+      router.replace("/");
+      router.refresh();
     } catch (error) {
       console.error("Logout error:", error);
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -435,6 +456,7 @@ const Navbar = () => {
               <span className="text-xl font-bold tracking-tight text-[#14532D]">
                 Rentora
               </span>
+
               <span className="text-[11px] font-medium tracking-wide text-gray-500">
                 RENT SMART. WORK BETTER.
               </span>
@@ -446,7 +468,7 @@ const Navbar = () => {
             {navLinks.map((link) => (
               <Link
                 key={link.name}
-                href={link.href || "/"}
+                href={link.href}
                 className={`relative px-4 py-2 text-sm font-medium transition-colors duration-200 ${
                   isActive(link.href)
                     ? "text-[#14532D]"
@@ -486,7 +508,9 @@ const Navbar = () => {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setIsProfileOpen(!isProfileOpen)}
+                  onClick={() => setIsProfileOpen((previous) => !previous)}
+                  aria-expanded={isProfileOpen}
+                  aria-label="Toggle profile menu"
                   className="flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2 transition hover:bg-gray-50"
                 >
                   {user.image ? (
@@ -505,8 +529,9 @@ const Navbar = () => {
                     <p className="text-sm font-semibold text-gray-800">
                       {user.name}
                     </p>
+
                     <p className="text-xs capitalize text-gray-500">
-                      {role || "customer"}
+                      {isValidRole(role) ? role : "Account"}
                     </p>
                   </div>
 
@@ -525,6 +550,7 @@ const Navbar = () => {
                       <p className="truncate text-sm font-semibold text-gray-800">
                         {user.name}
                       </p>
+
                       <p className="truncate text-xs text-gray-500">
                         {user.email}
                       </p>
@@ -543,10 +569,11 @@ const Navbar = () => {
                       <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                        disabled={isLoggingOut}
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <LogOut size={18} />
-                        Logout
+                        {isLoggingOut ? "Logging out..." : "Logout"}
                       </button>
                     </div>
                   </div>
@@ -558,7 +585,7 @@ const Navbar = () => {
           {/* Mobile Menu Button */}
           <button
             type="button"
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            onClick={() => setIsMenuOpen((previous) => !previous)}
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 transition hover:bg-gray-50 lg:hidden"
             aria-label="Toggle menu"
             aria-expanded={isMenuOpen}
@@ -572,10 +599,11 @@ const Navbar = () => {
       {isMenuOpen && (
         <div className="border-t border-gray-100 bg-white lg:hidden">
           <div className="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6">
+
             {navLinks.map((link) => (
               <Link
                 key={link.name}
-                href={link.href || "/"}
+                href={link.href}
                 onClick={closeMenus}
                 className={`block rounded-xl px-4 py-3 text-sm font-medium transition ${
                   isActive(link.href)
@@ -610,6 +638,7 @@ const Navbar = () => {
                 </div>
               ) : (
                 <div className="space-y-3">
+
                   {/* Mobile User Info */}
                   <div className="flex items-center gap-3 px-3 py-2">
                     {user.image ? (
@@ -628,8 +657,9 @@ const Navbar = () => {
                       <p className="truncate text-sm font-semibold text-gray-800">
                         {user.name}
                       </p>
+
                       <p className="text-xs capitalize text-gray-500">
-                        {role || "customer"}
+                        {isValidRole(role) ? role : "Account"}
                       </p>
                     </div>
                   </div>
@@ -648,10 +678,11 @@ const Navbar = () => {
                   <button
                     type="button"
                     onClick={handleLogout}
-                    className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                    disabled={isLoggingOut}
+                    className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                   >
                     <LogOut size={18} />
-                    Logout
+                    {isLoggingOut ? "Logging out..." : "Logout"}
                   </button>
                 </div>
               )}

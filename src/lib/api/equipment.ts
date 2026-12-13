@@ -1,4 +1,8 @@
 
+
+
+// import { apiFetch } from "./apiFetch";
+
 // const API_URL =
 //   process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
@@ -23,19 +27,19 @@
 //   updatedAt?: string;
 // }
 
-// export interface EquipmentPagination {
+// export type EquipmentPagination = {
 //   currentPage: number;
 //   limit: number;
 //   totalEquipment: number;
 //   totalPages: number;
-// }
+// };
 
-// export interface EquipmentResponse {
+// export type EquipmentResponse = {
 //   success: boolean;
-//   message: string;
 //   data: Equipment[];
-//   pagination: EquipmentPagination;
-// }
+//   pagination?: EquipmentPagination;
+//   totalEquipment?: number;
+// };
 
 // export async function getAllEquipment(
 //   queryString = ""
@@ -60,12 +64,19 @@
 //   return result;
 // }
 
+// export async function updateEquipment(
+//   id: string,
+//   data: Partial<Equipment>
+// ) {
+//   return apiFetch(`/equipment/${id}`, {
+//     method: "PATCH",
+//     body: JSON.stringify(data),
+//   });
+// }
+
 
 
 import { apiFetch } from "./apiFetch";
-
-const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000";
 
 export interface Equipment {
   _id: string;
@@ -84,53 +95,94 @@ export interface Equipment {
   additionalImages?: string[];
   terms?: string;
   status: string;
+  featured?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
 
-export interface EquipmentPagination {
+export type EquipmentPagination = {
   currentPage: number;
   limit: number;
   totalEquipment: number;
   totalPages: number;
-}
+};
 
-export interface EquipmentResponse {
+export type EquipmentResponse = {
   success: boolean;
-  message: string;
+  message?: string;
   data: Equipment[];
   pagination: EquipmentPagination;
+  totalEquipment: number;
+};
+
+export type EquipmentUpdateResponse = {
+  success: boolean;
+  message?: string;
+  data?: Equipment;
+};
+
+interface BackendEquipmentResponse {
+  success: boolean;
+  message?: string;
+  equipment: Equipment[];
+  total: number;
+  page: number;
+  totalPages: number;
 }
+
+// ==========================================
+// GET ALL APPROVED EQUIPMENT
+// ==========================================
 
 export async function getAllEquipment(
   queryString = ""
 ): Promise<EquipmentResponse> {
-  const url = queryString
-    ? `${API_URL}/api/equipment?${queryString}`
-    : `${API_URL}/api/equipment`;
+  const endpoint = queryString
+    ? `/api/equipment?${queryString}`
+    : "/api/equipment";
 
-  const response = await fetch(url, {
+  const result = (await apiFetch(endpoint, {
     method: "GET",
     cache: "no-store",
-  });
+  })) as BackendEquipmentResponse;
 
-  const result: EquipmentResponse = await response.json();
-
-  if (!response.ok || !result.success) {
+  if (!result.success) {
     throw new Error(
       result.message || "Failed to load equipment."
     );
   }
 
-  return result;
+  if (!Array.isArray(result.equipment)) {
+    throw new Error("Invalid equipment response from server.");
+  }
+
+  const limit = 12;
+
+  return {
+    success: true,
+    data: result.equipment,
+    totalEquipment: result.total,
+    pagination: {
+      currentPage: result.page,
+      limit,
+      totalEquipment: result.total,
+      totalPages: result.totalPages,
+    },
+  };
 }
+
+// ==========================================
+// UPDATE EQUIPMENT
+// ==========================================
 
 export async function updateEquipment(
   id: string,
   data: Partial<Equipment>
-) {
-  return apiFetch(`/equipment/${id}`, {
+): Promise<EquipmentUpdateResponse> {
+  const response = await apiFetch(`/equipment/${id}`, {
     method: "PATCH",
     body: JSON.stringify(data),
   });
+
+  return response as EquipmentUpdateResponse;
 }
