@@ -434,7 +434,6 @@ export type OwnerRental = {
   paymentStatus?: string;
   status?: string;
 
-  // Customer information
   customerInfo?: {
     id?: string;
     name?: string;
@@ -458,7 +457,6 @@ export type OwnerRental = {
   customerPhone?: string;
   customerImage?: string;
 
-  // Equipment information
   equipmentInfo?: {
     _id?: string;
     name?: string;
@@ -527,12 +525,20 @@ async function request<T>(
   endpoint: string,
   options: RequestInit = {}
 ): Promise<T> {
+  const headers = new Headers(options.headers);
+
+  if (
+    options.body &&
+    !(typeof FormData !== "undefined" &&
+      options.body instanceof FormData) &&
+    !headers.has("Content-Type")
+  ) {
+    headers.set("Content-Type", "application/json");
+  }
+
   return apiFetch<T>(endpoint, {
     ...options,
-    headers: {
-      "Content-Type": "application/json",
-      ...options.headers,
-    },
+    headers,
   });
 }
 
@@ -541,7 +547,7 @@ async function request<T>(
 // ==========================================
 
 function normalizeEquipmentList(
-  response: ApiResponse<Equipment[]> 
+  response: ApiResponse<Equipment[]>
 ): EquipmentResponse {
   const equipment = Array.isArray(response.data)
     ? response.data
@@ -575,11 +581,9 @@ function normalizeRentalList(
 }
 
 // ==========================================
-// EQUIPMENT APIs
-// ==========================================
-
+// ADD EQUIPMENT
 // POST /owner/equipment
-// Add equipment
+// ==========================================
 
 export async function addEquipment(
   data: EquipmentInput
@@ -601,8 +605,10 @@ export async function addEquipment(
   return response;
 }
 
+// ==========================================
+// GET OWNER'S EQUIPMENT
 // GET /owner/equipment
-// Get equipment belonging to logged-in owner
+// ==========================================
 
 export async function getMyEquipment(): Promise<EquipmentResponse> {
   const response = await request<ApiResponse<Equipment[]>>(
@@ -622,8 +628,10 @@ export async function getMyEquipment(): Promise<EquipmentResponse> {
   return normalizeEquipmentList(response);
 }
 
+// ==========================================
+// GET EQUIPMENT DETAILS
 // GET /owner/equipment/:id
-// Get owner equipment details
+// ==========================================
 
 export async function getOwnerEquipmentDetails(
   equipmentId: string
@@ -640,7 +648,7 @@ export async function getOwnerEquipmentDetails(
     }
   );
 
-  if (!response.success) {
+  if (!response.success || !response.data) {
     throw new Error(
       response.message || "Unable to load equipment details."
     );
@@ -649,8 +657,10 @@ export async function getOwnerEquipmentDetails(
   return response;
 }
 
+// ==========================================
+// UPDATE OWNER EQUIPMENT
 // PATCH /equipment/:id
-// Update equipment
+// ==========================================
 
 export async function updateEquipment(
   id: string,
@@ -660,11 +670,16 @@ export async function updateEquipment(
     throw new Error("Equipment ID is required.");
   }
 
+  if (!data || Object.keys(data).length === 0) {
+    throw new Error("Please provide equipment information to update.");
+  }
+
   const response = await request<ApiResponse<Equipment>>(
     `/equipment/${encodeURIComponent(id)}`,
     {
       method: "PATCH",
       body: JSON.stringify(data),
+      cache: "no-store",
     }
   );
 
@@ -677,8 +692,10 @@ export async function updateEquipment(
   return response;
 }
 
+// ==========================================
+// DELETE OWNER EQUIPMENT
 // DELETE /equipment/:id
-// Delete equipment
+// ==========================================
 
 export async function deleteEquipment(
   id: string
@@ -704,11 +721,9 @@ export async function deleteEquipment(
 }
 
 // ==========================================
-// OWNER RENTAL APIs
-// ==========================================
-
+// GET OWNER RENTALS
 // GET /owner/rentals
-// Retrieve rentals belonging to the authenticated owner.
+// ==========================================
 
 export async function getMyRentals(): Promise<
   ApiResponse<OwnerRental[]>
@@ -731,10 +746,9 @@ export async function getMyRentals(): Promise<
 }
 
 // ==========================================
-// OWNER PROFILE APIs
-// ==========================================
-
+// GET OWNER PROFILE
 // GET /owner/profile
+// ==========================================
 
 export async function getOwnerProfile(): Promise<
   ApiResponse<OwnerProfile>
@@ -756,7 +770,10 @@ export async function getOwnerProfile(): Promise<
   return response;
 }
 
+// ==========================================
+// UPDATE OWNER PROFILE
 // PUT /owner/profile
+// ==========================================
 
 export async function updateOwnerProfile(
   data: Omit<
