@@ -1,9 +1,14 @@
 
+
+
+
+
 // "use client";
 
 // import Link from "next/link";
 // import { usePathname, useRouter } from "next/navigation";
 // import { useState } from "react";
+
 // import {
 //   Menu,
 //   X,
@@ -13,7 +18,10 @@
 //   LogOut,
 //   UserRound,
 // } from "lucide-react";
+
 // import { authClient } from "@/lib/auth-client";
+
+// type UserRole = "customer" | "owner" | "admin";
 
 // const navLinks = [
 //   { name: "Home", href: "/" },
@@ -22,8 +30,6 @@
 //   { name: "About", href: "/#about" },
 //   { name: "Contact", href: "/#contact" },
 // ];
-
-// type UserRole = "customer" | "owner" | "admin";
 
 // const dashboardRoutes: Record<UserRole, string> = {
 //   customer: "/customer/dashboard",
@@ -39,41 +45,62 @@
 
 //   const [isMenuOpen, setIsMenuOpen] = useState(false);
 //   const [isProfileOpen, setIsProfileOpen] = useState(false);
+//   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
 //   const user = session?.user;
 
-//   // Get the authenticated user's role.
-//   const role = (user as (typeof user & { role?: UserRole }) | undefined)
-//     ?.role;
+//   const role = (user as (typeof user & { role?: string }) | undefined)?.role;
 
-//   // Generate the correct dashboard URL.
-//   const dashboardPath = dashboardRoutes[role ?? "customer"];
+//   const isValidRole = (value?: string): value is UserRole =>
+//     value === "customer" || value === "owner" || value === "admin";
 
-//   const isActive = (href: string) => {
-//     if (href === "/") return pathname === "/";
-//     if (href === "/equipment") return pathname.startsWith("/equipment");
-//     return false;
-//   };
+//   const dashboardPath = isValidRole(role)
+//     ? dashboardRoutes[role]
+//     : "/signin";
 
 //   const closeMenus = () => {
 //     setIsMenuOpen(false);
 //     setIsProfileOpen(false);
 //   };
 
+//   const isActive = (href: string) => {
+//     if (href === "/") {
+//       return pathname === "/";
+//     }
+
+//     if (href === "/equipment") {
+//       return pathname.startsWith("/equipment");
+//     }
+
+//     if (href.startsWith("/#")) {
+//       return pathname === "/" &&
+//         typeof window !== "undefined" &&
+//         window.location.hash === href.substring(1);
+//     }
+
+//     return pathname === href || pathname.startsWith(`${href}/`);
+//   };
+
 //   const handleLogout = async () => {
+//     if (isLoggingOut) return;
+
+//     setIsLoggingOut(true);
 //     closeMenus();
 
 //     try {
-//       await authClient.signOut({
-//         fetchOptions: {
-//           onSuccess: () => {
-//             router.push("/");
-//             router.refresh();
-//           },
-//         },
-//       });
+//       const result = await authClient.signOut();
+
+//       if (result.error) {
+//         console.error("Logout error:", result.error);
+//         return;
+//       }
+
+//       router.replace("/");
+//       router.refresh();
 //     } catch (error) {
 //       console.error("Logout error:", error);
+//     } finally {
+//       setIsLoggingOut(false);
 //     }
 //   };
 
@@ -148,7 +175,9 @@
 //               <div className="relative">
 //                 <button
 //                   type="button"
-//                   onClick={() => setIsProfileOpen(!isProfileOpen)}
+//                   onClick={() => setIsProfileOpen((previous) => !previous)}
+//                   aria-expanded={isProfileOpen}
+//                   aria-label="Toggle profile menu"
 //                   className="flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2 transition hover:bg-gray-50"
 //                 >
 //                   {user.image ? (
@@ -169,7 +198,7 @@
 //                     </p>
 
 //                     <p className="text-xs capitalize text-gray-500">
-//                       {role ?? "customer"}
+//                       {isValidRole(role) ? role : "Account"}
 //                     </p>
 //                   </div>
 
@@ -207,10 +236,11 @@
 //                       <button
 //                         type="button"
 //                         onClick={handleLogout}
-//                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50"
+//                         disabled={isLoggingOut}
+//                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
 //                       >
 //                         <LogOut size={18} />
-//                         Logout
+//                         {isLoggingOut ? "Logging out..." : "Logout"}
 //                       </button>
 //                     </div>
 //                   </div>
@@ -222,7 +252,7 @@
 //           {/* Mobile Menu Button */}
 //           <button
 //             type="button"
-//             onClick={() => setIsMenuOpen(!isMenuOpen)}
+//             onClick={() => setIsMenuOpen((previous) => !previous)}
 //             className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 transition hover:bg-gray-50 lg:hidden"
 //             aria-label="Toggle menu"
 //             aria-expanded={isMenuOpen}
@@ -296,7 +326,7 @@
 //                       </p>
 
 //                       <p className="text-xs capitalize text-gray-500">
-//                         {role ?? "customer"}
+//                         {isValidRole(role) ? role : "Account"}
 //                       </p>
 //                     </div>
 //                   </div>
@@ -315,10 +345,11 @@
 //                   <button
 //                     type="button"
 //                     onClick={handleLogout}
-//                     className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+//                     disabled={isLoggingOut}
+//                     className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
 //                   >
 //                     <LogOut size={18} />
-//                     Logout
+//                     {isLoggingOut ? "Logging out..." : "Logout"}
 //                   </button>
 //                 </div>
 //               )}
@@ -334,13 +365,11 @@
 
 
 
-
-
 "use client";
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import {
   Menu,
@@ -355,6 +384,26 @@ import {
 import { authClient } from "@/lib/auth-client";
 
 type UserRole = "customer" | "owner" | "admin";
+
+interface CustomerProfile {
+  name: string;
+  email: string;
+  avatar: string;
+}
+
+interface ProfileResponse {
+  success: boolean;
+  profile?: {
+    name?: string;
+    email?: string;
+    avatar?: string;
+  };
+  message?: string;
+}
+
+const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+).replace(/\/$/, "");
 
 const navLinks = [
   { name: "Home", href: "/" },
@@ -380,16 +429,118 @@ const Navbar = () => {
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+  const [customerProfile, setCustomerProfile] =
+    useState<CustomerProfile>({
+      name: "",
+      email: "",
+      avatar: "",
+    });
+
   const user = session?.user;
 
-  const role = (user as (typeof user & { role?: string }) | undefined)?.role;
+  const role = (
+    user as (typeof user & { role?: string }) | undefined
+  )?.role;
 
   const isValidRole = (value?: string): value is UserRole =>
-    value === "customer" || value === "owner" || value === "admin";
+    value === "customer" ||
+    value === "owner" ||
+    value === "admin";
 
   const dashboardPath = isValidRole(role)
     ? dashboardRoutes[role]
     : "/signin";
+
+  // FETCH ACTUAL CUSTOMER PROFILE
+  const fetchCustomerProfile = useCallback(async () => {
+    if (role !== "customer" || !user) {
+      setCustomerProfile({
+        name: "",
+        email: "",
+        avatar: "",
+      });
+      return;
+    }
+
+    try {
+      const tokenResponse = await authClient.token();
+      const token = tokenResponse.data?.token;
+
+      if (!token) {
+        console.error("Customer profile: Authentication token missing.");
+        return;
+      }
+
+      const response = await fetch(`${API_URL}/api/profile`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      const result: ProfileResponse = await response.json();
+
+      if (!response.ok || !result.success || !result.profile) {
+        throw new Error(
+          result.message || "Unable to load customer profile."
+        );
+      }
+
+      setCustomerProfile({
+        name: result.profile.name?.trim() || "",
+        email: result.profile.email?.trim() || "",
+        avatar: result.profile.avatar || "",
+      });
+    } catch (error) {
+      console.error("NAVBAR CUSTOMER PROFILE ERROR:", error);
+    }
+  }, [role, user]);
+
+  // LOAD CUSTOMER PROFILE WHEN SESSION IS READY
+  useEffect(() => {
+    if (!isPending && user && role === "customer") {
+      void fetchCustomerProfile();
+    }
+  }, [isPending, user, role, fetchCustomerProfile]);
+
+  // LISTEN FOR PROFILE UPDATES FROM CUSTOMER PROFILE PAGE
+  useEffect(() => {
+    const handleProfileUpdate = () => {
+      void fetchCustomerProfile();
+    };
+
+    window.addEventListener(
+      "rentora:profile-updated",
+      handleProfileUpdate
+    );
+
+    return () => {
+      window.removeEventListener(
+        "rentora:profile-updated",
+        handleProfileUpdate
+      );
+    };
+  }, [fetchCustomerProfile]);
+
+  // USE CUSTOMER PROFILE DATA FOR CUSTOMER
+  // KEEP BETTER AUTH SESSION DATA FOR OWNER AND ADMIN
+  const displayName =
+    role === "customer"
+      ? customerProfile.name || user?.name || "Customer"
+      : user?.name || "User";
+
+  const displayEmail =
+    role === "customer"
+      ? customerProfile.email || user?.email || ""
+      : user?.email || "";
+
+  const displayImage =
+    role === "customer"
+      ? customerProfile.avatar || user?.image || ""
+      : user?.image || "";
 
   const closeMenus = () => {
     setIsMenuOpen(false);
@@ -406,14 +557,17 @@ const Navbar = () => {
     }
 
     if (href.startsWith("/#")) {
-      return pathname === "/" &&
+      return (
+        pathname === "/" &&
         typeof window !== "undefined" &&
-        window.location.hash === href.substring(1);
+        window.location.hash === href.substring(1)
+      );
     }
 
     return pathname === href || pathname.startsWith(`${href}/`);
   };
 
+  // LOGOUT
   const handleLogout = async () => {
     if (isLoggingOut) return;
 
@@ -428,6 +582,12 @@ const Navbar = () => {
         return;
       }
 
+      setCustomerProfile({
+        name: "",
+        email: "",
+        avatar: "",
+      });
+
       router.replace("/");
       router.refresh();
     } catch (error) {
@@ -437,12 +597,33 @@ const Navbar = () => {
     }
   };
 
+  // REUSABLE USER AVATAR
+  const UserAvatar = ({
+    className = "h-9 w-9",
+  }: {
+    className?: string;
+  }) => {
+    return displayImage ? (
+      <img
+        src={displayImage}
+        alt={displayName}
+        className={`${className} rounded-full object-cover`}
+      />
+    ) : (
+      <div
+        className={`flex ${className} items-center justify-center rounded-full bg-green-100 text-[#14532D]`}
+      >
+        <UserRound size={20} />
+      </div>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-50 w-full border-b border-gray-200/80 bg-white/95 backdrop-blur-md">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-20 items-center justify-between">
 
-          {/* Logo */}
+          {/* LOGO */}
           <Link
             href="/"
             onClick={closeMenus}
@@ -463,7 +644,7 @@ const Navbar = () => {
             </div>
           </Link>
 
-          {/* Desktop Navigation */}
+          {/* DESKTOP NAVIGATION */}
           <nav className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
               <Link
@@ -484,7 +665,7 @@ const Navbar = () => {
             ))}
           </nav>
 
-          {/* Desktop Actions */}
+          {/* DESKTOP ACTIONS */}
           <div className="hidden items-center gap-3 lg:flex">
             {isPending ? (
               <div className="h-10 w-24 animate-pulse rounded-xl bg-gray-100" />
@@ -508,26 +689,18 @@ const Navbar = () => {
               <div className="relative">
                 <button
                   type="button"
-                  onClick={() => setIsProfileOpen((previous) => !previous)}
+                  onClick={() =>
+                    setIsProfileOpen((previous) => !previous)
+                  }
                   aria-expanded={isProfileOpen}
                   aria-label="Toggle profile menu"
                   className="flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-2 transition hover:bg-gray-50"
                 >
-                  {user.image ? (
-                    <img
-                      src={user.image}
-                      alt={user.name || "User"}
-                      className="h-9 w-9 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full bg-green-100 text-[#14532D]">
-                      <UserRound size={18} />
-                    </div>
-                  )}
+                  <UserAvatar />
 
                   <div className="text-left">
-                    <p className="text-sm font-semibold text-gray-800">
-                      {user.name}
+                    <p className="max-w-[130px] truncate text-sm font-semibold text-gray-800">
+                      {displayName}
                     </p>
 
                     <p className="text-xs capitalize text-gray-500">
@@ -543,16 +716,16 @@ const Navbar = () => {
                   />
                 </button>
 
-                {/* Profile Dropdown */}
+                {/* PROFILE DROPDOWN */}
                 {isProfileOpen && (
                   <div className="absolute right-0 top-full mt-3 w-56 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl">
                     <div className="border-b border-gray-100 px-4 py-3">
                       <p className="truncate text-sm font-semibold text-gray-800">
-                        {user.name}
+                        {displayName}
                       </p>
 
                       <p className="truncate text-xs text-gray-500">
-                        {user.email}
+                        {displayEmail}
                       </p>
                     </div>
 
@@ -573,7 +746,9 @@ const Navbar = () => {
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                       >
                         <LogOut size={18} />
-                        {isLoggingOut ? "Logging out..." : "Logout"}
+                        {isLoggingOut
+                          ? "Logging out..."
+                          : "Logout"}
                       </button>
                     </div>
                   </div>
@@ -582,10 +757,12 @@ const Navbar = () => {
             )}
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* MOBILE MENU BUTTON */}
           <button
             type="button"
-            onClick={() => setIsMenuOpen((previous) => !previous)}
+            onClick={() =>
+              setIsMenuOpen((previous) => !previous)
+            }
             className="flex h-10 w-10 items-center justify-center rounded-xl border border-gray-200 text-gray-700 transition hover:bg-gray-50 lg:hidden"
             aria-label="Toggle menu"
             aria-expanded={isMenuOpen}
@@ -595,7 +772,7 @@ const Navbar = () => {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* MOBILE NAVIGATION */}
       {isMenuOpen && (
         <div className="border-t border-gray-100 bg-white lg:hidden">
           <div className="mx-auto max-w-7xl space-y-1 px-4 py-4 sm:px-6">
@@ -639,23 +816,13 @@ const Navbar = () => {
               ) : (
                 <div className="space-y-3">
 
-                  {/* Mobile User Info */}
+                  {/* MOBILE USER INFO */}
                   <div className="flex items-center gap-3 px-3 py-2">
-                    {user.image ? (
-                      <img
-                        src={user.image}
-                        alt={user.name || "User"}
-                        className="h-10 w-10 rounded-full object-cover"
-                      />
-                    ) : (
-                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 text-[#14532D]">
-                        <UserRound size={20} />
-                      </div>
-                    )}
+                    <UserAvatar className="h-10 w-10" />
 
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold text-gray-800">
-                        {user.name}
+                        {displayName}
                       </p>
 
                       <p className="text-xs capitalize text-gray-500">
@@ -664,7 +831,7 @@ const Navbar = () => {
                     </div>
                   </div>
 
-                  {/* Dashboard Link */}
+                  {/* DASHBOARD */}
                   <Link
                     href={dashboardPath}
                     onClick={closeMenus}
@@ -674,7 +841,7 @@ const Navbar = () => {
                     Dashboard
                   </Link>
 
-                  {/* Logout */}
+                  {/* LOGOUT */}
                   <button
                     type="button"
                     onClick={handleLogout}
@@ -682,7 +849,9 @@ const Navbar = () => {
                     className="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:opacity-50"
                   >
                     <LogOut size={18} />
-                    {isLoggingOut ? "Logging out..." : "Logout"}
+                    {isLoggingOut
+                      ? "Logging out..."
+                      : "Logout"}
                   </button>
                 </div>
               )}
